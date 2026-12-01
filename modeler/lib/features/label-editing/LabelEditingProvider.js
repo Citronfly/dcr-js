@@ -42,7 +42,7 @@ export default function LabelEditingProvider(
   eventBus.on('element.dblclick', function (event) {
     if (isAny(event.element, ['dcr:SubProcess'])) {
       event.element.businessObject.labelAttribute = 'description';
-    } else {
+    } else if (!isAny(event.element, ['dcr:TextAnnotation'])) {
       decideIfTitelOrAttributesClicked(event);
     }
     activateDirectEdit(event.element, true);
@@ -112,7 +112,7 @@ export default function LabelEditingProvider(
   function activateDirectEdit(element, force) {
     if (dcrRules.canHaveLabel(element) &&
       (force ||
-        isAny(element, ['dcr:TextBox', 'dcr:Event']))) {
+        isAny(element, ['dcr:TextBox', 'dcr:Event', 'dcr:TextAnnotation']))) {
       directEditing.activate(element);
     }
   }
@@ -162,6 +162,13 @@ LabelEditingProvider.prototype.activate = function (element) {
   if (isAny(element, ['dcr:TextBox'])) {
     assign(options, {
       centerVertically: true
+    });
+  }
+
+  if (isAny(element, ['dcr:TextAnnotation'])) {
+    assign(options, {
+      resizable: true,
+      autoResize: true
     });
   }
 
@@ -252,6 +259,25 @@ LabelEditingProvider.prototype.getEditingBBox = function (element) {
     }
   }
 
+  if (isAny(element, ['dcr:TextAnnotation'])) {
+    assign(bounds, {
+      width: bbox.width,
+      height: bbox.height,
+      minWidth: 30 * zoom,
+      minHeight: 10 * zoom
+    });
+
+    assign(style, {
+      textAlign: 'left',
+      fontSize: defaultFontSize + 'px',
+      lineHeight: defaultLineHeight,
+      paddingTop: (7 * zoom) + 'px',
+      paddingBottom: (7 * zoom) + 'px',
+      paddingLeft: (7 * zoom) + 'px',
+      paddingRight: (5 * zoom) + 'px'
+    });
+  }
+
   var width = 90 * zoom,
     paddingTop = 7 * zoom,
     paddingBottom = 4 * zoom;
@@ -308,13 +334,28 @@ LabelEditingProvider.prototype.getEditingBBox = function (element) {
 };
 
 
-LabelEditingProvider.prototype.update = function (element, newLabel) {
+LabelEditingProvider.prototype.update = function (element, newLabel, activeContextText, bounds) {
+
+  var newBounds;
+
+  if (isAny(element, ['dcr:TextAnnotation']) && bounds) {
+
+    // editor bounds are in screen coordinates, scale them back
+    var bbox = this._canvas.getAbsoluteBBox(element);
+
+    newBounds = {
+      x: element.x,
+      y: element.y,
+      width: element.width / bbox.width * bounds.width,
+      height: element.height / bbox.height * bounds.height
+    };
+  }
 
   if (isEmptyText(newLabel)) {
     newLabel = null;
   }
 
-  this._modeling.updateLabel(element, newLabel);
+  this._modeling.updateLabel(element, newLabel, newBounds);
 };
 
 

@@ -94,14 +94,20 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
     createLinkObjectsEntry(actions);
     createLinkNewObjectEntry(actions);
     createObjectReplaceMenu(actions);
+    createTextAnnotationEntry(actions);
   } else if (element.type === 'dcr:Relation') {
     createLinkReplaceMenu(actions);
+    createTextAnnotationEntry(actions);
   } else if (element.type === 'dcr:Nesting') {
     createLinkObjectsEntry(actions);
     createNestingReplaceMenu(actions);
+    createTextAnnotationEntry(actions);
   } else if (element.type === 'dcr:SubProcess') {
     createLinkObjectsEntry(actions);
     createObjectReplaceMenu(actions);
+    createTextAnnotationEntry(actions);
+  } else if (element.type === 'dcr:TextAnnotation') {
+    createAssociationEntry(actions);
   }
 
   return actions;
@@ -240,6 +246,30 @@ ContextPadProvider.prototype.getContextPadEntries = function (element) {
           dragstart: startConnect,
         },
       },
+    });
+  }
+
+  function createAssociationEntry(actions) {
+    assign(actions, {
+      'connect': {
+        group: 'connect',
+        className: 'bpmn-icon-connection',
+        title: translate('Link to an event, subprocess or relation'),
+        action: {
+          click: startConnect,
+          dragstart: startConnect,
+        },
+      },
+    });
+  }
+
+  function createTextAnnotationEntry(actions) {
+    assign(actions, {
+      'append.text-annotation': appendAction(
+        'dcr:TextAnnotation',
+        'bpmn-icon-text-annotation',
+        translate('Add text annotation')
+      ),
     });
   }
 

@@ -177,6 +177,38 @@
       ]
     },
     {
+      "name": "TextAnnotation",
+      "superClass": [
+        "BoardElement"
+      ],
+      "properties": [
+        {
+          "name": "text",
+          "type": "String"
+        }
+      ]
+    },
+    {
+      "name": "Association",
+      "superClass": [
+        "BoardElement"
+      ],
+      "properties": [
+        {
+          "name": "sourceRef",
+          "isAttr": true,
+          "isReference": true,
+          "type": "BoardElement"
+        },
+        {
+          "name": "targetRef",
+          "isAttr": true,
+          "isReference": true,
+          "type": "BoardElement"
+        }
+      ]
+    },
+    {
       "name": "DcrGraph",
       "superClass": [
         "RootElement"

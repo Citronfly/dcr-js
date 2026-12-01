@@ -10,6 +10,8 @@ import {
   isLabel
 } from '../../../util/LabelUtil';
 
+import { is } from '../../../util/ModelUtil';
+
 var NULL_DIMENSIONS = {
   width: 0,
   height: 0
@@ -83,6 +85,14 @@ export default function UpdateLabelHandler(modeling, textRenderer) {
         newLabel = ctx.newLabel,
         newBounds = ctx.newBounds,
         hints = ctx.hints || {};
+
+    if (is(element, 'dcr:TextAnnotation')) {
+      if (newBounds) {
+        modeling.resizeShape(element, newBounds, { width: 50, height: 30 });
+      }
+
+      return;
+    }
 
     // ignore internal labels for elements
     if (!isLabel(label)) {

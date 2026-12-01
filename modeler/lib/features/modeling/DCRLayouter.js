@@ -45,6 +45,18 @@ DCRLayouter.prototype.layoutConnection = function(connection, hints) {
     connectionEnd = getConnectionDocking(waypoints && waypoints[ waypoints.length - 1 ], target);
   }
 
+  // relations move around a lot, so keep associations
+  // pinned to the middle of the relation they describe
+  if (is(connection, 'dcr:Association')) {
+    if (source.waypoints) {
+      connectionStart = getMid(source);
+    }
+
+    if (target.waypoints) {
+      connectionEnd = getMid(target);
+    }
+  }
+
   if (is(connection, 'dcr:Relation')) {
 
     // layout all connection between flow elements h:h, except for

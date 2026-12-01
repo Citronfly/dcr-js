@@ -131,6 +131,13 @@ PaletteProvider.prototype.getPaletteEntries = function (element) {
       'od-text-box-nesting', 
       translate('Create a Nesting')
     ),
+
+    'create-text-annotation': createAction(
+      'dcr:TextAnnotation',
+      'dcr-elements',
+      'bpmn-icon-text-annotation',
+      translate('Create a Text Annotation')
+    ),
   });
 
   return actions;

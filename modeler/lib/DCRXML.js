@@ -236,6 +236,10 @@ function addElement(dcr, parent, element) {
     case 'dcr:Relation':
       addLink(dcr, parent, element, object);
       break;
+    case 'dcr:TextAnnotation':
+    case 'dcr:Association':
+      // annotations are editor only, the DCR portal format has no place for them
+      break;
     default:
       console.warn('unknown element type', element.$type);
       break;

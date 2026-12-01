@@ -26,6 +26,46 @@ export function getNewShapePosition(source, element) {
   if (is(element, 'dcr:Event')) {
     return getFlowNodePosition(source, element);
   }
+
+  if (is(element, 'dcr:TextAnnotation')) {
+    return getTextAnnotationPosition(source, element);
+  }
+}
+
+/**
+ * Place annotations above and to the right of what they describe.
+ * Relations are annotated above the events they connect, so the
+ * annotation does not end up on top of one of them.
+ */
+export function getTextAnnotationPosition(source, element) {
+
+  var position;
+
+  if (source.waypoints) {
+    var mid = getMid(source),
+        top = Math.min(mid.y, source.source.y, source.target.y);
+
+    position = {
+      x: mid.x + element.width / 2,
+      y: top - 50 - element.height / 2
+    };
+  } else {
+    var sourceTrbl = asTRBL(source);
+
+    position = {
+      x: sourceTrbl.right + element.width / 2 + 30,
+      y: sourceTrbl.top - 50 - element.height / 2
+    };
+  }
+
+  var nextPositionDirection = {
+    y: {
+      margin: -30,
+      minDistance: 20
+    }
+  };
+
+  return findFreePosition(source, element, position, generateGetNextPosition(nextPositionDirection));
 }
 
 /**

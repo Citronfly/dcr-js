@@ -2,6 +2,9 @@ import { isAny } from '../modeling/util/ModelingUtil';
 import { is } from '../../util/ModelUtil';
 
 function getLabelAttr(semantic) {
+  if (is(semantic, 'dcr:TextAnnotation')) {
+    return 'text';
+  }
   if (semantic.labelAttribute) {
     return semantic.labelAttribute;
   }

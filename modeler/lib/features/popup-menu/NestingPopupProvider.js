@@ -50,7 +50,7 @@ DCRPopupProvider.prototype.getHeaderEntries = function(element) {
         self._modeling.updateProperties(element, {
           pending: !isPending
         });
-        element.children.forEach(child => {
+        element.children.filter(isMarkable).forEach(child => {
           self._modeling.updateProperties(child, {
             pending: !isPending
           });
@@ -67,7 +67,7 @@ DCRPopupProvider.prototype.getHeaderEntries = function(element) {
         self._modeling.updateProperties(element, {
           included: !isIncluded
         });
-        element.children.forEach(child => {
+        element.children.filter(isMarkable).forEach(child => {
           self._modeling.updateProperties(child, {
             included: !isIncluded
           });
@@ -84,7 +84,7 @@ DCRPopupProvider.prototype.getHeaderEntries = function(element) {
         self._modeling.updateProperties(element, {
           executed: !isExecuted
         });
-        element.children.forEach(child => {
+        element.children.filter(isMarkable).forEach(child => {
           self._modeling.updateProperties(child, {
             executed: !isExecuted
           });
@@ -130,3 +130,8 @@ DCRPopupProvider.prototype._createMenuEntry = function(definition, element, acti
 DCRPopupProvider.prototype.register = function() {
   this._popupMenu.registerProvider('dcr-nesting-popup', this);
 }; 
+
+// annotations live inside nestings too, but have no marking
+function isMarkable(element) {
+  return !is(element, 'dcr:TextAnnotation') && !is(element, 'dcr:Association');
+}
