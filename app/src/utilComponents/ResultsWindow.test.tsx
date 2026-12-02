@@ -45,3 +45,10 @@ describe("ResultsWindow and TraceView", () => {
     expect(separator("Resize trace view").parentElement?.style.left).toBe("0rem");
   });
 });
+
+describe("List panel scrolling", () => {
+  it("only scrolls the list vertically, and only when needed", () => {
+    render(<ResultsWindow $traceSelected={false}>list</ResultsWindow>);
+    expect(screen.getByText("list")).toHaveStyle({ overflowX: "hidden", overflowY: "auto" });
+  });
+});

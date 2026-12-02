@@ -75,7 +75,8 @@ export const ResultsWindow = styled(ResizablePanel).attrs<{ $traceSelected: bool
   font-size: 20px;
   background-color: white;
   box-sizing: border-box;
-  overflow: scroll;
+  overflow-x: hidden;
+  overflow-y: auto;
 `;
 
 export const ResultsElement = styled.li<{ $selected: boolean }>`

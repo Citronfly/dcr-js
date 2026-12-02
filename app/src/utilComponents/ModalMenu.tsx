@@ -24,7 +24,8 @@ const Menu = styled(ResizablePanel)`
   background-color: white;
   justify-content: space-between;
   box-sizing: border-box;
-  overflow: scroll;
+  overflow-x: hidden;
+  overflow-y: auto;
 `;
 
 const MenuItem = styled.li<{ $isOpen?: boolean }>`
