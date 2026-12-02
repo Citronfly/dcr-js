@@ -48,11 +48,10 @@ const ResultsElement = styled.li<{ $selected: boolean }>`
   padding: 0.5rem 1rem 0.5rem 1rem;
   cursor: "pointer";
   box-sizing: border-box;
-  color: ${(props) => (props.$selected ? "white" : "black")};
+  color: black;
   background-color: ${(props) => (props.$selected ? "gainsboro" : "white")};
 
   &:hover {
-    color: white;
     background-color: Gainsboro;
   }
 
@@ -72,7 +71,7 @@ const DeleteTest = styled(BiTrash)`
   cursor: pointer;
   color: black !important;
   &:hover {
-    color: white !important;
+    color: dimgrey !important;
   }
 `;
 
@@ -147,7 +146,7 @@ const CloseTrace = styled(BiX)`
   cursor: pointer;
   color: black;
   &:hover {
-    color: white;
+    color: dimgrey;
   }
 `;
 

@@ -87,11 +87,10 @@ export const ResultsElement = styled.li<{ $selected: boolean }>`
   padding: 0.5rem 1rem 0.5rem 1rem;
   cursor: pointer;
   box-sizing: border-box;
-  color: ${(props) => (props.$selected ? "white" : "black")};
+  color: black;
   background-color: ${(props) => (props.$selected ? "gainsboro" : "white")};
 
   &:hover {
-    color: white;
     background-color: Gainsboro;
   }
 
@@ -119,6 +118,6 @@ export const CloseResults = styled(BiX)`
   margin-right: 0;
   cursor: pointer;
   &:hover {
-    color: gainsboro;
+    color: dimgrey;
   }
 `;

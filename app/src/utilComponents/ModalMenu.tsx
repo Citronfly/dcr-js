@@ -42,13 +42,11 @@ const MenuItem = styled.li<{ $isOpen?: boolean }>`
       ? `
 				background-color: #e6e6e6;
 				&:hover {
-					color: white;
 					background-color: Gainsboro;
 				}    
 			`
       : `
 				&:hover {
-					color: white;
 					background-color: Gainsboro;
 				}    
 			`}

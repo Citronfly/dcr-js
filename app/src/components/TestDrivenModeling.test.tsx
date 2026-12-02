@@ -38,4 +38,18 @@ describe("TestDrivenModeling", () => {
 
     expect(screen.getByRole("separator", { name: "Resize test case" })).toBeInTheDocument();
   });
+
+  it("shows the selected test in black text", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<TestDrivenModeling modeler={null} show />);
+
+    const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!fileInput) throw new Error("no file input");
+    await user.upload(fileInput, testsFile);
+    const row = (await screen.findByText(/^Long names/)).closest("li");
+    if (!row) throw new Error("no row");
+    await user.click(row);
+
+    expect(row).toHaveStyle({ color: "rgb(0, 0, 0)" });
+  });
 });

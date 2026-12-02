@@ -42,7 +42,7 @@ const CloseTrace = styled(BiX)`
   cursor: pointer;
   color: black;
   &:hover {
-    color: white;
+    color: dimgrey;
   }
 `;
 
@@ -56,7 +56,7 @@ const ResetTrace = styled(BiReset)`
   cursor: pointer;
   color: black;
   &:hover {
-    color: white;
+    color: dimgrey;
   }
 `;
 

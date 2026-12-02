@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { ResultsWindow } from "./ConformanceUtil";
+import { ResultsElement, ResultsWindow } from "./ConformanceUtil";
 import TraceView from "./TraceView";
 
 const trace = { traceId: "t1", traceName: "Trace 1", trace: [] };
@@ -46,9 +46,14 @@ describe("ResultsWindow and TraceView", () => {
   });
 });
 
-describe("List panel scrolling", () => {
+describe("Readable list panel", () => {
   it("only scrolls the list vertically, and only when needed", () => {
     render(<ResultsWindow $traceSelected={false}>list</ResultsWindow>);
     expect(screen.getByText("list")).toHaveStyle({ overflowX: "hidden", overflowY: "auto" });
+  });
+
+  it("shows the selected row in black text", () => {
+    render(<ResultsElement $selected>Trace Variant #1</ResultsElement>);
+    expect(screen.getByText("Trace Variant #1")).toHaveStyle({ color: "rgb(0, 0, 0)" });
   });
 });
