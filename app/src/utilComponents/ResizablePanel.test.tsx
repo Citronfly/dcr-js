@@ -140,6 +140,12 @@ describe("ResizablePanel on the right edge", () => {
     expect(panel.firstElementChild).toBe(handle);
   });
 
+  it("grows with the left arrow key", () => {
+    const { handle, panel } = renderRightPanel();
+    fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    expect(panel.style.width).toBe("316px");
+  });
+
   it("grows when its handle is dragged to the left", () => {
     const { handle, panel } = renderRightPanel();
     drag(handle, 400, 350);
@@ -150,5 +156,53 @@ describe("ResizablePanel on the right edge", () => {
     const { handle, panel } = renderRightPanel();
     drag(handle, 400, -5000);
     expect(panel.style.width).toBe(`${window.innerWidth - 16}px`);
+  });
+});
+
+describe("ResizablePanel with the keyboard", () => {
+  // Like a browser, report the width the panel was last given.
+  const renderKeyboardPanel = (props: LeftPanelProps = {}) => {
+    const { handle, panel } = renderPanel(props);
+    vi.spyOn(panel, "getBoundingClientRect").mockImplementation(() =>
+      DOMRect.fromRect({ x: 100, y: 0, width: parseFloat(panel.style.width) || 300, height: 800 }),
+    );
+    return { handle, panel };
+  };
+
+  it("can be focused and tells its width", () => {
+    const { handle } = renderKeyboardPanel();
+    fireEvent.focus(handle);
+    expect(handle).toHaveAttribute("tabindex", "0");
+    expect(handle).toHaveAttribute("aria-valuemin", "280");
+    expect(handle).toHaveAttribute("aria-valuenow", "300");
+  });
+
+  it("grows and shrinks with the arrow keys", () => {
+    const { handle, panel } = renderKeyboardPanel();
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    expect(panel.style.width).toBe("316px");
+    expect(handle).toHaveAttribute("aria-valuenow", "316");
+    fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    expect(panel.style.width).toBe("284px");
+    expect(handle).toHaveAttribute("aria-valuenow", "284");
+  });
+
+  it("keeps to the minimum width with the keyboard", () => {
+    const { handle, panel } = renderKeyboardPanel();
+    for (let i = 0; i < 5; i++) fireEvent.keyDown(handle, { key: "ArrowLeft" });
+    expect(panel.style.width).toBe("280px");
+  });
+
+  it("shares the width set with the keyboard", () => {
+    const { handle } = renderKeyboardPanel({ widthVariable: "--test-width" });
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    expect(document.documentElement.style.getPropertyValue("--test-width")).toBe("316px");
+  });
+
+  it("ignores other keys", () => {
+    const { handle, panel } = renderKeyboardPanel();
+    fireEvent.keyDown(handle, { key: "Enter" });
+    expect(panel.style.width).toBe("");
   });
 });

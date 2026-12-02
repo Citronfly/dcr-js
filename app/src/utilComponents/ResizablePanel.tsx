@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import styled from "styled-components";
 
 export const MIN_PANEL_WIDTH = 280;
+const KEYBOARD_STEP = 16;
 
 const Panel = styled.div<{ $zIndex: number; $shadow: boolean }>`
   position: fixed;
@@ -25,6 +26,9 @@ const Handle = styled.div`
   background-color: darkgrey;
   &:hover {
     background-color: grey;
+  }
+  &:focus-visible {
+    outline: 2px solid black;
   }
 `;
 
@@ -71,23 +75,33 @@ export const ResizablePanel = ({
 }: ResizablePanelProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(() => readSharedWidth(widthVariable));
+  const [measuredWidth, setMeasuredWidth] = useState<number>();
 
   const onRight = right !== undefined;
   const offset = right ?? left;
 
+  const currentLimits = (panel: HTMLDivElement) => {
+    const rect = panel.getBoundingClientRect();
+    const maxWidth = (onRight ? rect.right : window.innerWidth - rect.left) - reservedSpace;
+    return { rect, maxWidth };
+  };
+
+  const resizeTo = (newWidth: number, maxWidth: number) => {
+    const clamped = Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, newWidth));
+    setWidth(clamped);
+    if (widthVariable) {
+      document.documentElement.style.setProperty(widthVariable, `${clamped}px`);
+    }
+  };
+
   const startResize = (e: React.PointerEvent) => {
     if (!panelRef.current) return;
     document.body.style.userSelect = "none";
-    const rect = panelRef.current.getBoundingClientRect();
+    const { rect, maxWidth } = currentLimits(panelRef.current);
     const startX = e.clientX;
-    const maxWidth = (onRight ? rect.right : window.innerWidth - rect.left) - reservedSpace;
     const onMove = (ev: PointerEvent) => {
       const moved = onRight ? startX - ev.clientX : ev.clientX - startX;
-      const newWidth = Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, rect.width + moved));
-      setWidth(newWidth);
-      if (widthVariable) {
-        document.documentElement.style.setProperty(widthVariable, `${newWidth}px`);
-      }
+      resizeTo(rect.width + moved, maxWidth);
     };
     const onUp = () => {
       document.body.style.userSelect = "";
@@ -100,6 +114,22 @@ export const ResizablePanel = ({
     window.addEventListener("pointercancel", onUp);
   };
 
+  const resizeWithKeys = (e: React.KeyboardEvent) => {
+    const towardsPanel = onRight ? "ArrowRight" : "ArrowLeft";
+    const awayFromPanel = onRight ? "ArrowLeft" : "ArrowRight";
+    if (e.key !== towardsPanel && e.key !== awayFromPanel) return;
+    if (!panelRef.current) return;
+    e.preventDefault();
+    const { rect, maxWidth } = currentLimits(panelRef.current);
+    const step = e.key === awayFromPanel ? KEYBOARD_STEP : -KEYBOARD_STEP;
+    resizeTo(rect.width + step, maxWidth);
+  };
+
+  const measureOnFocus = () => {
+    if (panelRef.current) setMeasuredWidth(panelRef.current.getBoundingClientRect().width);
+  };
+
+  const shownWidth = width ?? measuredWidth;
   const fullWidth = `calc(100vw - ${offset} - ${reservedSpace}px)`;
   const startWidth = width ?? defaultWidth;
 
@@ -108,7 +138,12 @@ export const ResizablePanel = ({
       role="separator"
       aria-orientation="vertical"
       aria-label={label}
+      aria-valuemin={MIN_PANEL_WIDTH}
+      aria-valuenow={shownWidth === undefined ? undefined : Math.round(shownWidth)}
+      tabIndex={0}
       onPointerDown={startResize}
+      onKeyDown={resizeWithKeys}
+      onFocus={measureOnFocus}
     />
   );
 
