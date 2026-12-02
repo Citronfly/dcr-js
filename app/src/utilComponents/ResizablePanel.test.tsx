@@ -1,10 +1,10 @@
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { ResizablePanel } from "./ResizablePanel";
+import { type CssOffset, ResizablePanel } from "./ResizablePanel";
 
 type LeftPanelProps = Partial<Omit<ComponentProps<typeof ResizablePanel>, "left" | "right">> & {
-  left?: string;
+  left?: CssOffset;
 };
 
 const renderPanel = (props: LeftPanelProps = {}) => {
@@ -103,6 +103,18 @@ describe("ResizablePanel next to other panels", () => {
     const { handle, panel } = renderPanel({ reservedSpace: 280 });
     drag(handle, 400, 5000);
     expect(panel.style.width).toBe(`${window.innerWidth - 100 - 280}px`);
+  });
+});
+
+describe("ResizablePanel offsets", () => {
+  it("needs a unit on its offset, because a bare 0 makes its calc() width limit invalid", () => {
+    render(
+      // @ts-expect-error "0" has no unit
+      <ResizablePanel right="0" label="Resize menu">
+        <p>content</p>
+      </ResizablePanel>,
+    );
+    expect(screen.getByRole("separator", { name: "Resize menu" })).toBeInTheDocument();
   });
 });
 

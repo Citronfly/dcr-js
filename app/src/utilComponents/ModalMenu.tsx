@@ -189,7 +189,7 @@ const ModalMenu = ({
     <>
       {open ? (
         <Menu
-          right="0"
+          right="0rem"
           label="Resize menu"
           defaultWidth="min(30rem, calc(100vw - 3rem))"
           reservedSpace={48}

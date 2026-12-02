@@ -38,7 +38,9 @@ const readSharedWidth = (widthVariable?: string) => {
 
 // A panel sits on the left or the right edge, at the given offset from it.
 // Its handle is on the opposite side.
-type Placement = { left: string; right?: never } | { right: string; left?: never };
+// Offsets need a unit ("0rem", not "0"): they are used in calc() for the width limit.
+export type CssOffset = `${number}${"px" | "rem" | "vw"}` | `${"min" | "var" | "calc"}(${string})`;
+type Placement = { left: CssOffset; right?: never } | { right: CssOffset; left?: never };
 
 type ResizablePanelProps = Placement & {
   label: string;
