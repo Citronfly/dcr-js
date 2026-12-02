@@ -88,7 +88,7 @@ describe("mineFromAbstraction: initially pending events", () => {
     },
   );
 
-  it("marks an event that occurs in every trace as pending", () => {
+  it("marks an event that occurs in every trace as pending when no response targets it", () => {
     const g = mine(logs.repeats, true);
     expect(pendingOf(g).has("A")).toBe(true);
   });
