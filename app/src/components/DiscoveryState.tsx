@@ -172,7 +172,7 @@ const DiscoveryState = ({
           />
         </MenuElement>,
         <MenuElement>
-          <Label title="Mark events that the log shows must always happen as pending from the start.">
+          <Label title="Mark events as pending from the start when every trace in the log executes them or ends with them excluded.">
             Initially Pending
           </Label>
           <Input
