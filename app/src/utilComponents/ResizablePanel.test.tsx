@@ -200,6 +200,16 @@ describe("ResizablePanel with the keyboard", () => {
     expect(document.documentElement.style.getPropertyValue("--test-width")).toBe("316px");
   });
 
+  it("tells the width it is drawn at, even when the window has capped it since", () => {
+    const { handle, panel } = renderPanel();
+    drag(handle, 400, 450);
+    vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: 100, y: 0, width: 280, height: 800 }),
+    );
+    fireEvent.focus(handle);
+    expect(handle).toHaveAttribute("aria-valuenow", "280");
+  });
+
   it("ignores other keys", () => {
     const { handle, panel } = renderKeyboardPanel();
     fireEvent.keyDown(handle, { key: "Enter" });

@@ -89,6 +89,7 @@ export const ResizablePanel = ({
   const resizeTo = (newWidth: number, maxWidth: number) => {
     const clamped = Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, newWidth));
     setWidth(clamped);
+    setMeasuredWidth(clamped);
     if (widthVariable) {
       document.documentElement.style.setProperty(widthVariable, `${clamped}px`);
     }
@@ -129,7 +130,6 @@ export const ResizablePanel = ({
     if (panelRef.current) setMeasuredWidth(panelRef.current.getBoundingClientRect().width);
   };
 
-  const shownWidth = width ?? measuredWidth;
   const fullWidth = `calc(100vw - ${offset} - ${reservedSpace}px)`;
   const startWidth = width ?? defaultWidth;
 
@@ -139,7 +139,7 @@ export const ResizablePanel = ({
       aria-orientation="vertical"
       aria-label={label}
       aria-valuemin={MIN_PANEL_WIDTH}
-      aria-valuenow={shownWidth === undefined ? undefined : Math.round(shownWidth)}
+      aria-valuenow={measuredWidth === undefined ? undefined : Math.round(measuredWidth)}
       tabIndex={0}
       onPointerDown={startResize}
       onKeyDown={resizeWithKeys}
