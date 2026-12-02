@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import TestDrivenModeling from "./TestDrivenModeling";
 
@@ -85,5 +85,19 @@ describe("TestDrivenModeling", () => {
 
     expect(await screen.findByText(/^Test \d+/)).toBeInTheDocument();
     expect(screen.queryByText("Add Test!")).not.toBeInTheDocument();
+  });
+
+  it("shows a test's polarity apart from its name", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<TestDrivenModeling modeler={null} show />);
+
+    const fileInput = container.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!fileInput) throw new Error("no file input");
+    await user.upload(fileInput, testsFile);
+    const row = (await screen.findByText(/^Long names/)).closest("li");
+    if (!row) throw new Error("no row");
+
+    expect(within(row).getByText("Long names")).toBeInTheDocument();
+    expect(within(row).getByText("+")).toBeInTheDocument();
   });
 });

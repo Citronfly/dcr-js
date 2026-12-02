@@ -417,8 +417,8 @@ const TestDrivenModeling = ({ modeler, show }: TestDrivenModelingProps) => {
                   setTestName(testName);
                 }}
               >
-                {testName}
-                {polarity}
+                <span>{testName}</span>
+                <span title="Polarity">{polarity}</span>
                 {resultIcon(result)}
                 {
                   <DeleteTest
