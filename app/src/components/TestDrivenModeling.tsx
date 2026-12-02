@@ -509,7 +509,7 @@ const TestDrivenModeling = ({ modeler, show }: TestDrivenModelingProps) => {
                   const exampleEvents = [...graph.events]
                     .slice(0, 3)
                     .map((event) => graph.labelMap[event]);
-                  const exampleString = exampleEvents.join("\n") + "\n...";
+                  const exampleString = exampleEvents.join("\n");
                   setCurrentTest({
                     trace: exampleString,
                     context: exampleString,

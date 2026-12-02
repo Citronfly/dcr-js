@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -21,6 +22,28 @@ const testsFile = new File(
   "tests.json",
   { type: "application/json" },
 );
+
+// The parts of the modeler's element registry that the test pane reads:
+// two included events without roles and no relations.
+const fakeEvent = (id: string, label: string) => ({
+  id,
+  type: "dcr:Event",
+  businessObject: {
+    role: "",
+    get: (key: string) => ({ description: label, included: true })[key as "description" | "included"],
+  },
+});
+const fakeModeler = () => {
+  const events = [fakeEvent("Event_1", "Sign"), fakeEvent("Event_2", "Give medicine")];
+  const registry = {
+    _elements: Object.fromEntries(events.map((e) => [e.id, { element: e }])),
+    filter: () => [],
+    get: () => ({ type: "dcr:Graph", children: events }),
+  };
+  return { getElementRegistry: () => registry } as unknown as ComponentProps<
+    typeof TestDrivenModeling
+  >["modeler"];
+};
 
 afterEach(() => {
   cleanup();
@@ -51,5 +74,16 @@ describe("TestDrivenModeling", () => {
     await user.click(row);
 
     expect(row).toHaveStyle({ color: "rgb(0, 0, 0)" });
+  });
+
+  it("adds the suggested new test without changes", async () => {
+    const user = userEvent.setup();
+    render(<TestDrivenModeling modeler={fakeModeler()} show />);
+
+    await user.click(screen.getByText("New Test"));
+    await user.click(screen.getByText("Add Test!"));
+
+    expect(await screen.findByText(/^Test \d+/)).toBeInTheDocument();
+    expect(screen.queryByText("Add Test!")).not.toBeInTheDocument();
   });
 });
