@@ -3,15 +3,13 @@ import styled from "styled-components";
 
 const MIN_WIDTH = 280;
 
-const Panel = styled.div<{ $left: string }>`
+const Panel = styled.div<{ $zIndex: number; $shadow: boolean }>`
   position: fixed;
   top: 0;
-  left: ${(props) => props.$left};
   height: 100vh;
-  max-width: 25rem;
   display: flex;
-  box-shadow: 0px 0 5px 0px grey;
-  z-index: 4;
+  box-shadow: ${(props) => (props.$shadow ? "0px 0 5px 0px grey" : "none")};
+  z-index: ${(props) => props.$zIndex};
 `;
 
 const Content = styled.div`
@@ -30,9 +28,26 @@ const Handle = styled.div`
   }
 `;
 
+const readSharedWidth = (widthVariable?: string) => {
+  if (!widthVariable) return undefined;
+  const value = parseFloat(
+    document.documentElement.style.getPropertyValue(widthVariable),
+  );
+  return Number.isNaN(value) ? undefined : value;
+};
+
 interface ResizablePanelProps {
   left: string;
   label: string;
+  // Starting width. Without it the panel fits its content, up to 25rem.
+  defaultWidth?: string;
+  // CSS variable on the root element that always holds the dragged width,
+  // so other panels can be placed next to this one.
+  widthVariable?: string;
+  // Pixels to keep free on the right when dragging, for the panel next to this one.
+  reservedSpace?: number;
+  zIndex?: number;
+  shadow?: boolean;
   className?: string;
   children: React.ReactNode;
 }
@@ -40,20 +55,29 @@ interface ResizablePanelProps {
 export const ResizablePanel = ({
   left,
   label,
+  defaultWidth,
+  widthVariable,
+  reservedSpace = 0,
+  zIndex = 4,
+  shadow = true,
   className,
   children,
 }: ResizablePanelProps) => {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState<number>();
+  const [width, setWidth] = useState(() => readSharedWidth(widthVariable));
 
   const startResize = (e: React.PointerEvent) => {
     if (!panelRef.current) return;
     document.body.style.userSelect = "none";
     const rect = panelRef.current.getBoundingClientRect();
     const startX = e.clientX;
-    const maxWidth = window.innerWidth - rect.left;
+    const maxWidth = window.innerWidth - rect.left - reservedSpace;
     const onMove = (ev: PointerEvent) => {
-      setWidth(Math.min(maxWidth, Math.max(MIN_WIDTH, rect.width + ev.clientX - startX)));
+      const newWidth = Math.min(maxWidth, Math.max(MIN_WIDTH, rect.width + ev.clientX - startX));
+      setWidth(newWidth);
+      if (widthVariable) {
+        document.documentElement.style.setProperty(widthVariable, `${newWidth}px`);
+      }
     };
     const onUp = () => {
       document.body.style.userSelect = "";
@@ -66,11 +90,19 @@ export const ResizablePanel = ({
     window.addEventListener("pointercancel", onUp);
   };
 
+  const fullWidth = `calc(100vw - ${left})`;
+  const startWidth = width ?? defaultWidth;
+
   return (
     <Panel
       ref={panelRef}
-      $left={left}
-      style={width === undefined ? undefined : { width, maxWidth: "none" }}
+      $zIndex={zIndex}
+      $shadow={shadow}
+      style={{
+        left,
+        width: startWidth,
+        maxWidth: startWidth === undefined ? `min(25rem, ${fullWidth})` : fullWidth,
+      }}
     >
       <Content className={className}>{children}</Content>
       <Handle

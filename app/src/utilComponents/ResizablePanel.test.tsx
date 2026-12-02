@@ -1,10 +1,11 @@
+import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ResizablePanel } from "./ResizablePanel";
 
-const renderPanel = () => {
+const renderPanel = (props: Partial<ComponentProps<typeof ResizablePanel>> = {}) => {
   render(
-    <ResizablePanel left="0rem" label="Resize trace view">
+    <ResizablePanel left="0rem" label="Resize trace view" {...props}>
       <p>content</p>
     </ResizablePanel>,
   );
@@ -24,6 +25,7 @@ const drag = (handle: HTMLElement, fromX: number, toX: number) => {
 
 afterEach(() => {
   cleanup();
+  document.documentElement.style.removeProperty("--test-width");
   vi.restoreAllMocks();
 });
 
@@ -67,5 +69,35 @@ describe("ResizablePanel", () => {
     drag(handle, 400, 450);
     fireEvent.pointerMove(window, { clientX: 600 });
     expect(panel.style.width).toBe("350px");
+  });
+});
+
+describe("ResizablePanel next to other panels", () => {
+  it("is placed at the given left offset", () => {
+    const { panel } = renderPanel({ left: "var(--test-width, 30rem)" });
+    expect(panel.style.left).toBe("var(--test-width, 30rem)");
+  });
+
+  it("starts at the given default width", () => {
+    const { panel } = renderPanel({ defaultWidth: "30rem" });
+    expect(panel.style.width).toBe("30rem");
+  });
+
+  it("shares its dragged width through a CSS variable", () => {
+    const { handle } = renderPanel({ widthVariable: "--test-width" });
+    drag(handle, 400, 450);
+    expect(document.documentElement.style.getPropertyValue("--test-width")).toBe("350px");
+  });
+
+  it("starts at the shared width when the variable is already set", () => {
+    document.documentElement.style.setProperty("--test-width", "420px");
+    const { panel } = renderPanel({ defaultWidth: "30rem", widthVariable: "--test-width" });
+    expect(panel.style.width).toBe("420px");
+  });
+
+  it("leaves the reserved space free when dragged wide", () => {
+    const { handle, panel } = renderPanel({ reservedSpace: 280 });
+    drag(handle, 400, 5000);
+    expect(panel.style.width).toBe(`${window.innerWidth - 100 - 280}px`);
   });
 });
