@@ -107,7 +107,7 @@ const AlignmentTraceView = ({
   onCloseCallback,
 }: AlignmentTraceViewProps) => {
   return (
-    <TraceWindow left="30rem">
+    <TraceWindow left="30rem" label="Resize trace view">
       <ResultsHeader>
         {selectedTrace.traceName || selectedTrace.traceId}
         {resultIcon(selectedTrace.isPositive)}

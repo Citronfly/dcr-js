@@ -32,12 +32,14 @@ const Handle = styled.div`
 
 interface ResizablePanelProps {
   left: string;
+  label: string;
   className?: string;
   children: React.ReactNode;
 }
 
 export const ResizablePanel = ({
   left,
+  label,
   className,
   children,
 }: ResizablePanelProps) => {
@@ -74,7 +76,7 @@ export const ResizablePanel = ({
       <Handle
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize trace view"
+        aria-label={label}
         onPointerDown={startResize}
       />
     </Panel>

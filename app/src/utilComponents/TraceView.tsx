@@ -202,7 +202,7 @@ const TraceView = ({
   );
 
   return (
-    <TraceWindow left={hugLeft ? "0rem" : "30rem"}>
+    <TraceWindow left={hugLeft ? "0rem" : "30rem"} label="Resize trace view">
       <ResultsHeader>
         {onEditTrace ? (
           <TraceNameInput

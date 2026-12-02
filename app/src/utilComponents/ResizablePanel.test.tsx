@@ -4,7 +4,7 @@ import { ResizablePanel } from "./ResizablePanel";
 
 const renderPanel = () => {
   render(
-    <ResizablePanel left="0rem">
+    <ResizablePanel left="0rem" label="Resize trace view">
       <p>content</p>
     </ResizablePanel>,
   );
@@ -28,6 +28,15 @@ afterEach(() => {
 });
 
 describe("ResizablePanel", () => {
+  it("names its handle with the label it is given", () => {
+    render(
+      <ResizablePanel left="0rem" label="Resize test case">
+        <p>content</p>
+      </ResizablePanel>,
+    );
+    expect(screen.getByRole("separator", { name: "Resize test case" })).toBeTruthy();
+  });
+
   it("keeps its content-based width until it is dragged", () => {
     const { panel } = renderPanel();
     expect(panel.style.width).toBe("");
