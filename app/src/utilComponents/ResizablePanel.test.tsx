@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { ResizablePanel } from "./ResizablePanel";
 
-const renderPanel = (props: Partial<ComponentProps<typeof ResizablePanel>> = {}) => {
+type LeftPanelProps = Partial<Omit<ComponentProps<typeof ResizablePanel>, "left" | "right">> & {
+  left?: string;
+};
+
+const renderPanel = (props: LeftPanelProps = {}) => {
   render(
     <ResizablePanel left="0rem" label="Resize trace view" {...props}>
       <p>content</p>
@@ -99,5 +103,40 @@ describe("ResizablePanel next to other panels", () => {
     const { handle, panel } = renderPanel({ reservedSpace: 280 });
     drag(handle, 400, 5000);
     expect(panel.style.width).toBe(`${window.innerWidth - 100 - 280}px`);
+  });
+});
+
+describe("ResizablePanel on the right edge", () => {
+  const renderRightPanel = () => {
+    render(
+      <ResizablePanel right="1rem" label="Resize menu">
+        <p>content</p>
+      </ResizablePanel>,
+    );
+    const handle = screen.getByRole("separator", { name: "Resize menu" });
+    const panel = handle.parentElement as HTMLElement;
+    vi.spyOn(panel, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({ x: window.innerWidth - 316, y: 0, width: 300, height: 800 }),
+    );
+    return { handle, panel };
+  };
+
+  it("is placed at the given right offset with its handle on the left", () => {
+    const { handle, panel } = renderRightPanel();
+    expect(panel.style.right).toBe("1rem");
+    expect(panel.style.left).toBe("");
+    expect(panel.firstElementChild).toBe(handle);
+  });
+
+  it("grows when its handle is dragged to the left", () => {
+    const { handle, panel } = renderRightPanel();
+    drag(handle, 400, 350);
+    expect(panel.style.width).toBe("350px");
+  });
+
+  it("does not grow past the left edge of the window", () => {
+    const { handle, panel } = renderRightPanel();
+    drag(handle, 400, -5000);
+    expect(panel.style.width).toBe(`${window.innerWidth - 16}px`);
   });
 });

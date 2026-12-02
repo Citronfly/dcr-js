@@ -36,8 +36,11 @@ const readSharedWidth = (widthVariable?: string) => {
   return Number.isNaN(value) ? undefined : value;
 };
 
-interface ResizablePanelProps {
-  left: string;
+// A panel sits on the left or the right edge, at the given offset from it.
+// Its handle is on the opposite side.
+type Placement = { left: string; right?: never } | { right: string; left?: never };
+
+type ResizablePanelProps = Placement & {
   label: string;
   // Starting width. Without it the panel fits its content, up to 25rem.
   defaultWidth?: string;
@@ -50,10 +53,11 @@ interface ResizablePanelProps {
   shadow?: boolean;
   className?: string;
   children: React.ReactNode;
-}
+};
 
 export const ResizablePanel = ({
   left,
+  right,
   label,
   defaultWidth,
   widthVariable,
@@ -66,14 +70,18 @@ export const ResizablePanel = ({
   const panelRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(() => readSharedWidth(widthVariable));
 
+  const onRight = right !== undefined;
+  const offset = right ?? left;
+
   const startResize = (e: React.PointerEvent) => {
     if (!panelRef.current) return;
     document.body.style.userSelect = "none";
     const rect = panelRef.current.getBoundingClientRect();
     const startX = e.clientX;
-    const maxWidth = window.innerWidth - rect.left - reservedSpace;
+    const maxWidth = (onRight ? rect.right : window.innerWidth - rect.left) - reservedSpace;
     const onMove = (ev: PointerEvent) => {
-      const newWidth = Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, rect.width + ev.clientX - startX));
+      const moved = onRight ? startX - ev.clientX : ev.clientX - startX;
+      const newWidth = Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, rect.width + moved));
       setWidth(newWidth);
       if (widthVariable) {
         document.documentElement.style.setProperty(widthVariable, `${newWidth}px`);
@@ -90,8 +98,17 @@ export const ResizablePanel = ({
     window.addEventListener("pointercancel", onUp);
   };
 
-  const fullWidth = `calc(100vw - ${left} - ${reservedSpace}px)`;
+  const fullWidth = `calc(100vw - ${offset} - ${reservedSpace}px)`;
   const startWidth = width ?? defaultWidth;
+
+  const handle = (
+    <Handle
+      role="separator"
+      aria-orientation="vertical"
+      aria-label={label}
+      onPointerDown={startResize}
+    />
+  );
 
   return (
     <Panel
@@ -100,17 +117,14 @@ export const ResizablePanel = ({
       $shadow={shadow}
       style={{
         left,
+        right,
         width: startWidth,
         maxWidth: startWidth === undefined ? `min(25rem, ${fullWidth})` : fullWidth,
       }}
     >
+      {onRight && handle}
       <Content className={className}>{children}</Content>
-      <Handle
-        role="separator"
-        aria-orientation="vertical"
-        aria-label={label}
-        onPointerDown={startResize}
-      />
+      {!onRight && handle}
     </Panel>
   );
 };
