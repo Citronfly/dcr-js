@@ -18,6 +18,7 @@ import { toast } from "react-toastify";
 import { saveAs } from "file-saver";
 import { parseSerialized, writeSerialized } from "dcr-engine/src/utility";
 import FileUpload from "../utilComponents/FileUpload";
+import { ResizablePanel } from "../utilComponents/ResizablePanel";
 import { graphToGraphPP } from "dcr-engine/src/align";
 
 interface TestDrivenModelingProps {
@@ -109,12 +110,7 @@ const Input = styled.input`
   width: 12rem;
 `;
 
-const TestWindow = styled.div`
-  position: fixed;
-  top: 0;
-  left: 30rem;
-  height: 100vh;
-  box-shadow: 0px 0 5px 0px grey;
+const TestWindow = styled(ResizablePanel)`
   display: flex;
   flex-direction: column;
   padding-top: 2rem;
@@ -122,8 +118,9 @@ const TestWindow = styled.div`
   font-size: 20px;
   background-color: gainsboro;
   box-sizing: border-box;
-  overflow: scroll;
-  z-index: 4;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   padding-left: 1rem;
 `;
 
@@ -135,6 +132,9 @@ const ResultsHeader = styled.h1`
   font-weight: normal;
   padding: 0.5rem 1rem 0.5rem 1rem;
   margin: 0;
+  & > svg {
+    flex-shrink: 0;
+  }
 `;
 
 const CloseTrace = styled(BiX)`
@@ -154,6 +154,7 @@ const CloseTrace = styled(BiX)`
 const TraceNameInput = styled.input`
   font-size: 20px;
   width: fit-content;
+  min-width: 0;
   background: transparent;
   appearance: none;
   border: none;
@@ -536,7 +537,7 @@ const TestDrivenModeling = ({ modeler, show }: TestDrivenModelingProps) => {
         </ResultsWindow>
       )}
       {selectedTest && (
-        <TestWindow>
+        <TestWindow left="30rem" label="Resize test case">
           <ResultsHeader>
             <TraceNameInput
               value={testName}
