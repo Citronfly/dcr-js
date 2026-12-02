@@ -18,5 +18,5 @@
     "noImplicitAny": true,
     "skipLibCheck": true
   },
-  "include": ["src", "index.ts"]
+  "include": ["src", "features", "index.ts"]
 }
