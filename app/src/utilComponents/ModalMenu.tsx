@@ -2,6 +2,7 @@ import styled from "styled-components";
 
 import { BiMenu, BiSolidDownArrow, BiSolidRightArrow } from "react-icons/bi";
 import React, {useState} from "react";
+import { ResizablePanel } from "./ResizablePanel";
 
 const MenuIcon = styled(BiMenu)<{ open: boolean }>`
   border-radius: 50%;
@@ -14,13 +15,7 @@ const MenuIcon = styled(BiMenu)<{ open: boolean }>`
   cursor: pointer;
 `;
 
-const Menu = styled.div`
-  position: fixed;
-  top: 0;
-  right: 0;
-  height: 100vh;
-  width: 30rem;
-  box-shadow: 0px 0px 5px 0px grey;
+const Menu = styled(ResizablePanel)`
   display: flex;
   flex-direction: column;
   padding-top: 5rem;
@@ -193,7 +188,12 @@ const ModalMenu = ({
   return (
     <>
       {open ? (
-        <Menu>
+        <Menu
+          right="0"
+          label="Resize menu"
+          defaultWidth="min(30rem, calc(100vw - 3rem))"
+          reservedSpace={48}
+        >
           <ul>
             {elements.map((element, index) => renderElement(element, index))}
           </ul>
