@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import styled from "styled-components";
 
-const MIN_WIDTH = 280;
+export const MIN_PANEL_WIDTH = 280;
 
 const Panel = styled.div<{ $zIndex: number; $shadow: boolean }>`
   position: fixed;
@@ -73,7 +73,7 @@ export const ResizablePanel = ({
     const startX = e.clientX;
     const maxWidth = window.innerWidth - rect.left - reservedSpace;
     const onMove = (ev: PointerEvent) => {
-      const newWidth = Math.min(maxWidth, Math.max(MIN_WIDTH, rect.width + ev.clientX - startX));
+      const newWidth = Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, rect.width + ev.clientX - startX));
       setWidth(newWidth);
       if (widthVariable) {
         document.documentElement.style.setProperty(widthVariable, `${newWidth}px`);

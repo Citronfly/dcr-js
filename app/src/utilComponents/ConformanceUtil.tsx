@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { replayTraceS, quantifyViolations } from "dcr-engine";
 import type { DCRGraphS, RoleTrace } from "dcr-engine";
 import type { TraceClassification, ViolationResults } from "../types";
+import { MIN_PANEL_WIDTH, ResizablePanel } from "./ResizablePanel";
 
 export function classifyTrace(isPositive: boolean, violations?: ViolationResults): TraceClassification {
   if (isPositive) return "conforming";
@@ -52,14 +53,20 @@ export const PartialViolationIcon = ({ title, style }: { title?: string; style?:
   </svg>
 );
 
-export const ResultsWindow = styled.div<{ $traceSelected: boolean }>`
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  width: 30rem;
-  box-shadow: ${(props) =>
-    props.$traceSelected ? "none" : "0px 0px 5px 0px grey"};
+// Left offset for panels that open next to the list, such as the trace view.
+export const BESIDE_RESULTS = "var(--results-width, 30rem)";
+
+export const ResultsWindow = styled(ResizablePanel).attrs<{ $traceSelected: boolean }>(
+  (props) => ({
+    left: "0",
+    label: "Resize list",
+    defaultWidth: "30rem",
+    widthVariable: "--results-width",
+    reservedSpace: MIN_PANEL_WIDTH,
+    zIndex: 5,
+    shadow: !props.$traceSelected,
+  }),
+)`
   display: flex;
   flex-direction: column;
   padding-top: 1rem;
@@ -68,7 +75,6 @@ export const ResultsWindow = styled.div<{ $traceSelected: boolean }>`
   background-color: white;
   box-sizing: border-box;
   overflow: scroll;
-  z-index: 5;
 `;
 
 export const ResultsElement = styled.li<{ $selected: boolean }>`

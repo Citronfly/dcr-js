@@ -3,7 +3,7 @@ import { BiCheck, BiErrorCircle, BiQuestionMark, BiReset, BiX } from "react-icon
 import styled from "styled-components";
 import type { RoleTrace } from "dcr-engine/src/types";
 import type { TraceClassification } from "../types";
-import { PartialViolationIcon } from "./ConformanceUtil";
+import { BESIDE_RESULTS, PartialViolationIcon } from "./ConformanceUtil";
 import { ResizablePanel } from "./ResizablePanel";
 
 const TraceWindow = styled(ResizablePanel)`
@@ -203,7 +203,7 @@ const TraceView = ({
   );
 
   return (
-    <TraceWindow left={hugLeft ? "0rem" : "30rem"} label="Resize trace view">
+    <TraceWindow left={hugLeft ? "0rem" : BESIDE_RESULTS} label="Resize trace view">
       <ResultsHeader>
         {onEditTrace ? (
           <TraceNameInput

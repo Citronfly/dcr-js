@@ -1,5 +1,5 @@
 import { moddleToDCR, runTest, type Trace } from "dcr-engine";
-import { ResultsWindow } from "../utilComponents/ConformanceUtil";
+import { BESIDE_RESULTS, ResultsWindow } from "../utilComponents/ConformanceUtil";
 import styled from "styled-components";
 import {
   BiDislike,
@@ -537,7 +537,7 @@ const TestDrivenModeling = ({ modeler, show }: TestDrivenModelingProps) => {
         </ResultsWindow>
       )}
       {selectedTest && (
-        <TestWindow left="30rem" label="Resize test case">
+        <TestWindow left={BESIDE_RESULTS} label="Resize test case">
           <ResultsHeader>
             <TraceNameInput
               value={testName}

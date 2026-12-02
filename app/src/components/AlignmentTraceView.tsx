@@ -2,6 +2,7 @@ import { BiCheck, BiQuestionMark, BiX } from "react-icons/bi";
 import styled from "styled-components";
 import type { RoleTrace, Trace } from "dcr-engine/src/types";
 import { ResizablePanel } from "../utilComponents/ResizablePanel";
+import { BESIDE_RESULTS } from "../utilComponents/ConformanceUtil";
 
 const TraceWindow = styled(ResizablePanel)`
   display: flex;
@@ -108,7 +109,7 @@ const AlignmentTraceView = ({
   onCloseCallback,
 }: AlignmentTraceViewProps) => {
   return (
-    <TraceWindow left="30rem" label="Resize trace view">
+    <TraceWindow left={BESIDE_RESULTS} label="Resize trace view">
       <ResultsHeader>
         {selectedTrace.traceName || selectedTrace.traceId}
         {resultIcon(selectedTrace.isPositive)}
