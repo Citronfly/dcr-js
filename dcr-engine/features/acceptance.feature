@@ -1,5 +1,6 @@
 Feature: Accepting markings
-  A DCR graph is accepting iff no included event is pending.
+  A DCR graph is accepting iff no included event is pending
+  (Hildebrandt and Mukkamala 2010, finite runs: Re and In are disjoint).
 
   Scenario Outline: A fresh graph is accepting (<api>)
     Given the API is "<api>"

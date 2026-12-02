@@ -1,7 +1,11 @@
 Feature: DCR relations
-  Expected results follow the operational semantics of DCR graphs
-  (Hildebrandt and Mukkamala 2010). Executing e: Ex' = Ex + {e},
-  Re' = (Re - {e}) + e*->, In' = (In - e->%) + e->+.
+  Expected results follow the operational semantics of DCR graphs.
+  Condition, response, include and exclude: Hildebrandt and Mukkamala,
+  PLACES 2010 (EPTCS 69, 2011), Definitions 3 and 4. Milestones:
+  Hildebrandt, Mukkamala and Slaats, "Nested Dynamic Condition Response
+  Graphs", FSEN 2011 (LNCS 7141).
+  Executing e: Ex' = Ex + {e}, Re' = (Re - {e}) + e*->,
+  In' = (In + e->+) - e->% (2010, Definition 4).
   e is enabled iff e is included, every included condition of e is
   executed, and no included milestone of e is pending.
   Every scenario runs against the plain API and the S-API used by the app.
@@ -97,8 +101,11 @@ Feature: DCR relations
       | plain |
       | S     |
 
-  # Contested case: In' = (In - e->%) + e->+ means the include wins.
-  # To be confirmed with the course/maintainer.
+  # Not covered by the 2010 paper: there, one event can't both include and
+  # exclude the same target (Definition 3 makes it a partial map, see p. 64).
+  # If it could, the Definition 4 formula would make the exclude win. The
+  # engine applies includes last, so the include wins. This scenario records
+  # the engine's current choice. To be confirmed with the maintainer.
   Scenario Outline: When an event both includes and excludes a target, the include wins (<api>)
     Given the API is "<api>"
     And a graph with events "A, B"

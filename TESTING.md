@@ -28,7 +28,7 @@ Small fixtures for engine tests go in `dcr-engine/test/fixtures/`.
 
 ## Writing a DCR scenario
 
-Expected results come from DCR theory (Hildebrandt and Mukkamala 2010), not from running the engine. Write them as a `Scenario Outline`, so every scenario runs against both the plain API (`execute`/`isEnabled`/`isAccepting`) and the S-API the app uses (`executeS`/`isEnabledS`/`isAcceptingS`):
+Expected results come from DCR theory, not from running the engine: Hildebrandt and Mukkamala (PLACES 2010) for condition, response, include and exclude, and Hildebrandt, Mukkamala and Slaats (Nested DCR Graphs, FSEN 2011) for milestones. The header of `dcr-engine/features/relations.feature` has the exact rules. Write them as a `Scenario Outline`, so every scenario runs against both the plain API (`execute`/`isEnabled`/`isAccepting`) and the S-API the app uses (`executeS`/`isEnabledS`/`isAcceptingS`):
 
 ```gherkin
 Scenario Outline: A condition blocks its target until it has been executed (<api>)
