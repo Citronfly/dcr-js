@@ -683,7 +683,6 @@ const ModelerState = ({
                 isSimulating={false}
                 disableControls={false}
             />
-            <div style={{width: 100, height: "100vh"}}>tze</div>
             <TopRightIcons>
                 {extractionResult && (
                     <ModalMenu
