@@ -134,18 +134,21 @@ function optimizeRelation(relation: EventMap): void {
   }
 }
 
+const defaultMiningOptions = {
+  findAdditionalConditions: true,
+  findAdditionalResponses: false,
+  skipRecomputingConditions: false,
+  skipRecomputingResponses: false,
+  optimize: true,
+  findInitiallyPending: false,
+};
+
 // Main mining method, the findAdditionalConditions flag breaks the discovered model when converting to petri-net
 export default function mineFromAbstraction(
   logAbstraction: LogAbstraction,
-  options = {
-    findAdditionalConditions: true,
-    findAdditionalResponses: false,
-    skipRecomputingConditions: false,
-    skipRecomputingResponses: false,
-    optimize: true,
-    findInitiallyPending: false,
-  }
+  givenOptions: Partial<typeof defaultMiningOptions> = {}
 ): DCRGraph {
+  const options = { ...defaultMiningOptions, ...givenOptions };
   // Initialize graph
   const graph: DCRGraph = {
     // Note that events become an alias, but this is irrelevant since events are never altered
