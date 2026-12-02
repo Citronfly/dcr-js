@@ -54,11 +54,12 @@ export const PartialViolationIcon = ({ title, style }: { title?: string; style?:
 );
 
 // Left offset for panels that open next to the list, such as the trace view.
-export const BESIDE_RESULTS = "var(--results-width, 30rem)";
+// The list is never wider than the window minus one panel, so neither is this.
+export const BESIDE_RESULTS = `min(var(--results-width, 30rem), calc(100vw - ${MIN_PANEL_WIDTH}px))`;
 
 export const ResultsWindow = styled(ResizablePanel).attrs<{ $traceSelected: boolean }>(
   (props) => ({
-    left: "0",
+    left: "0rem",
     label: "Resize list",
     defaultWidth: "30rem",
     widthVariable: "--results-width",

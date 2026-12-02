@@ -90,7 +90,7 @@ export const ResizablePanel = ({
     window.addEventListener("pointercancel", onUp);
   };
 
-  const fullWidth = `calc(100vw - ${left})`;
+  const fullWidth = `calc(100vw - ${left} - ${reservedSpace}px)`;
   const startWidth = width ?? defaultWidth;
 
   return (

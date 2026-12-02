@@ -36,9 +36,8 @@ describe("ResultsWindow and TraceView", () => {
     fireEvent.pointerUp(window);
 
     expect(document.documentElement.style.getPropertyValue("--results-width")).toBe("380px");
-    expect(separator("Resize trace view").parentElement?.style.left).toBe(
-      "var(--results-width, 30rem)",
-    );
+    const traceLeft = separator("Resize trace view").parentElement?.style.left;
+    expect(traceLeft).toMatch(/^min\(var\(--results-width, 30rem\),.*100vw.*280px.*\)$/);
   });
 
   it("keeps the trace view at the left edge when the list is hidden", () => {
