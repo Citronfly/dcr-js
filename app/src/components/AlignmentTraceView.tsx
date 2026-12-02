@@ -11,7 +11,8 @@ const TraceWindow = styled(ResizablePanel)`
   font-size: 20px;
   background-color: gainsboro;
   box-sizing: border-box;
-  overflow: scroll;
+  overflow-x: hidden;
+  overflow-y: auto;
   overflow-wrap: anywhere;
 `;
 
