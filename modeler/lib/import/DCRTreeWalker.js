@@ -47,6 +47,10 @@ export default function DCRTreeWalker(handler, translate) {
   // prerequisites are drawn
   var deferred = [];
 
+  // associations can point at relations, so they are drawn
+  // after everything else is on the canvas
+  var deferredAssociations = [];
+
   // Helpers //////////////////////
 
   function visitRoot(element, diagram) {
@@ -218,13 +222,21 @@ export default function DCRTreeWalker(handler, translate) {
     }
 
     // handle all deferred elements
-    handleDeferred(deferred);
+    handleDeferred();
+
+    while (deferredAssociations.length) {
+      deferredAssociations.shift()();
+    }
   }
 
   function handleBoardElements(boardElements, context) {
     forEach(boardElements, function (element) {
       if (is(element, 'dcr:Relation')) {
         deferred.push(function () {
+          handleSequenceFlow(element, context);
+        });
+      } else if (is(element, 'dcr:Association')) {
+        deferredAssociations.push(function () {
           handleSequenceFlow(element, context);
         });
       } else {

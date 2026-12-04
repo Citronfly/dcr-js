@@ -118,6 +118,8 @@ ElementFactory.prototype._getDefaultSize = function(semantic) {
     return { width: 400, height: 280 };
   } else if (is(semantic, 'dcr:SubProcess')) {
     return { width: 400, height: 280 };
+  } else if (is(semantic, 'dcr:TextAnnotation')) {
+    return { width: 150, height: 50 };
   }
   return { width: 100, height: 80 };
 };

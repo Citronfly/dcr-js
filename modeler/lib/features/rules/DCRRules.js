@@ -178,7 +178,7 @@ function canStartConnection(element) {
     return null;
   }
 
-  return is(element, 'dcr:Event');
+  return isAny(element, ['dcr:Event', 'dcr:TextAnnotation']);
 }
 
 function nonExistingOrLabel(element) {
@@ -188,6 +188,9 @@ function nonExistingOrLabel(element) {
 function canConnect(source, target) {
   if (nonExistingOrLabel(source) || nonExistingOrLabel(target)) {
     return null;
+  }
+  if (canConnectAssociation(source, target)) {
+    return { type: 'dcr:Association' };
   }
   if (canConnectLink(source, target)) {
     if (source === target && is(source, 'dcr:SubProcess')) {
@@ -215,6 +218,24 @@ function canConnectLink(source, target) {
   );
 }
 
+// a text annotation can be linked to any event, nesting,
+// subprocess or relation, but not to another annotation
+function canConnectAssociation(source, target) {
+  if (is(source, 'dcr:TextAnnotation')) {
+    return isAnnotatable(target);
+  }
+
+  if (is(target, 'dcr:TextAnnotation')) {
+    return isAnnotatable(source);
+  }
+
+  return false;
+}
+
+function isAnnotatable(element) {
+  return isAny(element, ['dcr:Event', 'dcr:Nesting', 'dcr:SubProcess', 'dcr:Relation']);
+}
+
 /**
  * Can an element be dropped into the target element
  *
@@ -228,7 +249,7 @@ function canDrop(element, target) {
 
   // allow events and nestings to be dropped in nestings
   if (
-    (isAny(element, ['dcr:Event', 'dcr:Nesting', 'dcr:Relation']) || (is(element, 'dcr:SubProcess') && !element.businessObject['multi-instance'])) &&
+    (isAny(element, ['dcr:Event', 'dcr:Nesting', 'dcr:Relation', 'dcr:TextAnnotation', 'dcr:Association']) || (is(element, 'dcr:SubProcess') && !element.businessObject['multi-instance'])) &&
     isAny(target, ['dcr:Nesting', 'dcr:SubProcess']) &&
     !(is(element, 'dcr:Nesting') && is(target, 'dcr:SubProcess') && !target.businessObject['multi-instance'])
   ) {
@@ -306,6 +327,9 @@ function canResize(shape, newBounds) {
     //if (isAny(shape, [ 'dcr:Event', 'dcr:TextBox' ])) {
     return !newBounds || (newBounds.width >= 50 && newBounds.height >= 50);
   }
+  if (is(shape, 'dcr:TextAnnotation')) {
+    return !newBounds || (newBounds.width >= 50 && newBounds.height >= 30);
+  }
   return false;
 }
 
@@ -314,6 +338,10 @@ function canCopy(elements, element) {
 }
 
 function isLinkAllowed(element, type) {
+  if (!is(element, 'dcr:Relation')) {
+    return true;
+  }
+
   if (type === 'exclude' && isSame(element.source, element.target) && !is(element.target, 'dcr:Event')) {
     return false;
   }
@@ -334,5 +362,5 @@ function isLinkAllowed(element, type) {
 }
 
 function canHaveLabel(element) {
-  return !isAny(element, ['dcr:Relation']);
+  return !isAny(element, ['dcr:Relation', 'dcr:Association']);
 }

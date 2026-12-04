@@ -30,6 +30,12 @@ export default function DCROrderingProvider(eventBus, canvas, translate) {
         level: 3,
       }
     },
+    {
+      type: 'dcr:Association',
+      order: {
+        level: 3,
+      }
+    },
   ];
 
   function computeOrder(element) {

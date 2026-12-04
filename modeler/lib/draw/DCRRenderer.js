@@ -591,6 +591,46 @@ export default function DCRRenderer(
 
       return path;
     },
+    'dcr:TextAnnotation': function (parentGfx, element) {
+      var stroke = getStrokeColor(element, defaultStrokeColor);
+
+      // invisible background, so the whole box can be clicked
+      var rect = drawRect(parentGfx, element.width, element.height, 0, 0, {
+        fill: 'none',
+        stroke: 'none',
+      });
+
+      var bracketWidth = Math.min(15, element.width);
+      drawPath(
+        parentGfx,
+        'M ' + bracketWidth + ',0 L 0,0 L 0,' + element.height + ' L ' + bracketWidth + ',' + element.height,
+        {
+          stroke: stroke,
+          strokeWidth: 1.5,
+        }
+      );
+
+      var text = getSemantic(element).text || '';
+      renderLabel(parentGfx, text, {
+        box: element,
+        align: 'left-top',
+        padding: 7,
+        style: {
+          fill: stroke,
+        },
+      });
+
+      return rect;
+    },
+    'dcr:Association': function (parentGfx, element) {
+      return drawLine(parentGfx, element.waypoints, {
+        stroke: getStrokeColor(element, defaultStrokeColor),
+        strokeWidth: 1.5,
+        strokeDasharray: '0.5, 5',
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+      });
+    },
     label: function (parentGfx, element) {
       return renderExternalLabel(parentGfx, element);
     },
@@ -778,7 +818,20 @@ DCRRenderer.prototype.drawConnection = function (parentGfx, element) {
 };
 
 DCRRenderer.prototype.getShapePath = function (element) {
+  // associations can end on a relation, which has no bounds
+  if (element.waypoints) {
+    return this.getConnectionPath(element);
+  }
+
   return getRectPath(element);
+};
+
+DCRRenderer.prototype.getConnectionPath = function (connection) {
+  var waypoints = connection.waypoints;
+
+  return waypoints.map(function (point, idx) {
+    return (idx ? 'L' : 'M') + point.x + ',' + point.y;
+  }).join('');
 };
 
 // helpers //////////
