@@ -76,7 +76,7 @@ async function isGzipped(file: File) {
 // files and compressed .xes.gz files. We check the magic bytes instead of
 // the file name since people rename files all the time.
 export async function getXesTextStream(file: File) {
-  let stream: ReadableStream<Uint8Array> = file.stream();
+  let stream: ReadableStream<BufferSource> = file.stream();
   if (await isGzipped(file)) {
     stream = stream.pipeThrough(new DecompressionStream("gzip"));
   }
