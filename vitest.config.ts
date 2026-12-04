@@ -1,4 +1,5 @@
 import { defineConfig } from "vitest/config";
+import { quickpickle } from "quickpickle";
 
 // happy-dom has no SVGTransformList.consolidate(), which diagram-js calls from an
 // event listener while rendering. The modeler tests pass; only this known
@@ -16,7 +17,7 @@ export default defineConfig({
       exclude: ["dcr-engine/src/extraction/**", "dcr-engine/src/prompts/**", "**/*.test.*", "app/src/test/**"],
       // Ratchet: the measured value rounded down. Raise when adding tests, never lower.
       thresholds: {
-        "dcr-engine/**": { lines: 0, statements: 0, functions: 0, branches: 0 },
+        "dcr-engine/**": { lines: 30, statements: 30, functions: 33, branches: 24 },
         "app/src/**": { lines: 0, statements: 0, functions: 0, branches: 0 },
         "modeler/lib/**": { lines: 18, statements: 18, functions: 15, branches: 3 },
       },
@@ -28,6 +29,16 @@ export default defineConfig({
           root: "./dcr-engine",
           environment: "node",
           include: ["src/**/*.test.ts"],
+        },
+      },
+      {
+        plugins: [quickpickle()],
+        test: {
+          name: "engine-features",
+          root: "./dcr-engine",
+          environment: "node",
+          include: ["features/**/*.feature"],
+          setupFiles: ["features/steps/dcr.steps.ts"],
         },
       },
       "app/vitest.config.ts",

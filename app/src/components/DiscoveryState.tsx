@@ -172,6 +172,20 @@ const DiscoveryState = ({
           />
         </MenuElement>,
         <MenuElement>
+          <Label title="Mark events as pending from the start when every trace in the log executes them or ends with them excluded.">
+            Initially Pending
+          </Label>
+          <Input
+            name="initiallyPending"
+            type="checkbox"
+            defaultChecked={
+              customFormState?.initiallyPending
+                ? customFormState.initiallyPending
+                : false
+            }
+          />
+        </MenuElement>,
+        <MenuElement>
           <Label>Variant Ordering</Label>
           <Select
             name="variantsDirection"
@@ -222,6 +236,7 @@ const DiscoveryState = ({
         const rawThreshold = formData.get("noise");
         const threshold = rawThreshold && parseFloat(rawThreshold.toString());
         const nest = !!formData.get("nest");
+        const initiallyPending = !!formData.get("initiallyPending");
         const save = !!formData.get("save");
         const rawVariantsDirection = formData.get("variantsDirection");
         const variantsDirection =
@@ -236,6 +251,7 @@ const DiscoveryState = ({
           ...customFormState,
           threshold,
           nest,
+          initiallyPending,
           save,
           variantsDirection: rawVariantsDirection,
           variantsPercentage: rawVariantsPercentage,
@@ -365,7 +381,9 @@ const DiscoveryState = ({
           console.time("mine-log");
           performance.mark("mine-log-start");
 
-          const graph = mineFromAbstraction(logAbs);
+          const graph = mineFromAbstraction(logAbs, {
+            findInitiallyPending: initiallyPending,
+          });
 
           performance.mark("mine-log-end");
           performance.measure("mine-log", "mine-log-start", "mine-log-end");
