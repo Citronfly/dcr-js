@@ -3,6 +3,7 @@ import styled from "styled-components";
 import { replayTraceS, quantifyViolations } from "dcr-engine";
 import type { DCRGraphS, RoleTrace } from "dcr-engine";
 import type { TraceClassification, ViolationResults } from "../types";
+import { MIN_PANEL_WIDTH, ResizablePanel } from "./ResizablePanel";
 
 export function classifyTrace(isPositive: boolean, violations?: ViolationResults): TraceClassification {
   if (isPositive) return "conforming";
@@ -52,14 +53,21 @@ export const PartialViolationIcon = ({ title, style }: { title?: string; style?:
   </svg>
 );
 
-export const ResultsWindow = styled.div<{ $traceSelected: boolean }>`
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  width: 30rem;
-  box-shadow: ${(props) =>
-    props.$traceSelected ? "none" : "0px 0px 5px 0px grey"};
+// Left offset for panels that open next to the list, such as the trace view.
+// The list is never wider than the window minus one panel, so neither is this.
+export const BESIDE_RESULTS = `min(var(--results-width, 30rem), calc(100vw - ${MIN_PANEL_WIDTH}px))`;
+
+export const ResultsWindow = styled(ResizablePanel).attrs<{ $traceSelected: boolean }>(
+  (props) => ({
+    left: "0rem",
+    label: "Resize list",
+    defaultWidth: "30rem",
+    widthVariable: "--results-width",
+    reservedSpace: MIN_PANEL_WIDTH,
+    zIndex: 5,
+    shadow: !props.$traceSelected,
+  }),
+)`
   display: flex;
   flex-direction: column;
   padding-top: 1rem;
@@ -67,8 +75,8 @@ export const ResultsWindow = styled.div<{ $traceSelected: boolean }>`
   font-size: 20px;
   background-color: white;
   box-sizing: border-box;
-  overflow: scroll;
-  z-index: 5;
+  overflow-x: hidden;
+  overflow-y: auto;
 `;
 
 export const ResultsElement = styled.li<{ $selected: boolean }>`
@@ -79,11 +87,10 @@ export const ResultsElement = styled.li<{ $selected: boolean }>`
   padding: 0.5rem 1rem 0.5rem 1rem;
   cursor: pointer;
   box-sizing: border-box;
-  color: ${(props) => (props.$selected ? "white" : "black")};
+  color: black;
   background-color: ${(props) => (props.$selected ? "gainsboro" : "white")};
 
   &:hover {
-    color: white;
     background-color: Gainsboro;
   }
 
@@ -111,6 +118,6 @@ export const CloseResults = styled(BiX)`
   margin-right: 0;
   cursor: pointer;
   &:hover {
-    color: gainsboro;
+    color: dimgrey;
   }
 `;

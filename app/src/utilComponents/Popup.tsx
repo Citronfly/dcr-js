@@ -22,7 +22,7 @@ const Window = styled.div`
     box-sizing: border-box;
     padding: 16px 32px;
     max-height: 100vh;
-    overflow: scroll;
+    overflow: auto;
     z-index: 1000;
 `;
 

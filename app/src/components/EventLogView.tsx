@@ -27,11 +27,10 @@ const ResultsElement = styled.li<{ $selected: boolean }>`
   padding: 0.5rem 1rem 0.5rem 1rem;
   cursor: "pointer";
   box-sizing: border-box;
-  color: ${(props) => (props.$selected ? "white" : "black")};
+  color: black;
   background-color: ${(props) => (props.$selected ? "gainsboro" : "white")};
 
   &:hover {
-    color: white;
     background-color: Gainsboro;
   }
 
@@ -51,7 +50,7 @@ const DeleteTrace = styled(BiTrash)`
   cursor: pointer;
   color: black !important;
   &:hover {
-    color: white !important;
+    color: dimgrey !important;
   }
 `;
 
