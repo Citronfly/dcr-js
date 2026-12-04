@@ -180,8 +180,20 @@ const EventLogGenerationState = ({
                         step="0.01"
                     />
                 </MenuElement>,
+                <MenuElement key="compress">
+                    <Label title="Download the log as a gzip compressed .xes.gz file">
+                        Compress Log
+                    </Label>
+                    <Input
+                        name="compress"
+                        type="checkbox"
+                        defaultChecked={
+                            customFormState?.compress ? customFormState.compress : false
+                        }
+                    />
+                </MenuElement>,
             ],
-            onSubmit: (formData: FormData) => {
+            onSubmit: async (formData: FormData) => {
                 setConstraintStatistics(null);
 
                 if (!currentDcrGraph) {
@@ -197,6 +209,7 @@ const EventLogGenerationState = ({
                 const minTrace = rawMinTrace && parseInt(rawMinTrace.toString());
                 const rawMaxTrace = formData.get("maxTrace");
                 const maxTrace = rawMaxTrace && parseInt(rawMaxTrace.toString());
+                const compress = !!formData.get("compress");
 
                 if (
                     noise === "" ||
@@ -227,6 +240,7 @@ const EventLogGenerationState = ({
                     noTraces,
                     minTrace,
                     maxTrace,
+                    compress,
                 });
                 try {
                     const draftDcrGraph = {
@@ -242,7 +256,7 @@ const EventLogGenerationState = ({
                         noise,
                     );
 
-                    saveEventLog(name, log);
+                    await saveEventLog(name, log, compress);
                     saveLog(name, log);
                 } catch (e) {
                     toast.error(e instanceof Error ? e.message : "Cannot generate log from parameters...");
@@ -342,10 +356,22 @@ const EventLogGenerationState = ({
                         defaultValue={customFormState?.maxAttempts ?? 1000}
                     />
                 </MenuElement>,
+                <MenuElement key="compress">
+                    <Label title="Download the log as a gzip compressed .xes.gz file">
+                        Compress Log
+                    </Label>
+                    <Input
+                        name="compress"
+                        type="checkbox"
+                        defaultChecked={
+                            customFormState?.compress ? customFormState.compress : false
+                        }
+                    />
+                </MenuElement>,
             ],
 
 
-            onSubmit: (formData: FormData) => {
+            onSubmit: async (formData: FormData) => {
                 setConstraintStatistics(null);
 
                 if (!currentDcrGraph) {
@@ -361,6 +387,7 @@ const EventLogGenerationState = ({
                 const noisePercentage = Number(formData.get("noise"));
                 const targetSupport = Number(formData.get("targetSupport"));
                 const maxAttempts = Number(formData.get("maxAttempts"));
+                const compress = !!formData.get("compress");
 
                 if (!name) {
                     toast.error("Event log name is required.");
@@ -396,6 +423,7 @@ const EventLogGenerationState = ({
                     noise: noisePercentage,
                     targetSupport,
                     maxAttempts,
+                    compress,
                 });
 
                 try {
@@ -426,7 +454,7 @@ const EventLogGenerationState = ({
                     }
 
                     setConstraintStatistics(result.statistics);
-                    saveEventLog(name, result.log);
+                    await saveEventLog(name, result.log, compress);
                     saveLog(name, result.log);
 
                     if (result.averageSupport !== null) {
@@ -458,10 +486,22 @@ const EventLogGenerationState = ({
         }
     };
 
-    const saveEventLog = (name: string, eventLog: EventLog<RoleTrace>) => {
+    const saveEventLog = async (
+        name: string,
+        eventLog: EventLog<RoleTrace>,
+        compress: boolean,
+    ) => {
         const data = writeEventLog(eventLog);
         const blob = new Blob([data]);
-        saveAs(blob, `${name}.xes`);
+        if (!compress) {
+            saveAs(blob, `${name}.xes`);
+            return;
+        }
+
+        const gzipped = await new Response(
+            blob.stream().pipeThrough(new CompressionStream("gzip")),
+        ).blob();
+        saveAs(gzipped, `${name}.xes.gz`);
     };
 
     const open = (
